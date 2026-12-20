@@ -8,6 +8,7 @@ import { audienceFor } from "@/lib/types";
 import type { LocalVerdict } from "@/lib/verdict";
 import { buildBrief } from "@/lib/brief";
 import { ReviewSummary, ThemePicker, GapBoard } from "./parts";
+import { Credits, FlashpointMark } from "./credits";
 
 type RunState = { scan?: MapsScan; board?: ThemeBoard; conversationId?: string; surveyId?: string };
 type Config = { mapsMode: "mock" | "live"; mode: "mock" | "live"; maxPerSession: number };
@@ -107,7 +108,7 @@ export default function Home() {
     const el = ref.current;
     if (!el) return;
     const offset = (barRef.current?.offsetHeight ?? 0) + 16;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "auto" });
   };
   const scrollTo = (ref: React.RefObject<HTMLElement | null>) => setTimeout(() => jump(ref), 80);
 
@@ -149,10 +150,7 @@ export default function Home() {
     <main className="board">
       <nav className="topbar" ref={barRef}>
         <div className="brand">
-          <span className="logo" aria-hidden>
-            <span className="logo-desk" />
-            <span className="logo-field" />
-          </span>
+          <FlashpointMark />
           Local Check
         </div>
         <ol className="progress-nav" aria-label="Jump to a section">
@@ -368,6 +366,7 @@ export default function Home() {
         <footer>
           Reviews from <a href="https://developers.google.com/maps/ai/maps-experience-agent-tools">Google Maps agent tools</a>, people on the{" "}
           <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Google Maps text is shown here and never sent to a model or to Flashpoint. Live mode never confirms a quote or recruits real people for you.
+          <Credits repo="local-check" />
         </footer>
       </section>
     </main>
