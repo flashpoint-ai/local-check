@@ -1,5 +1,7 @@
 # Local Check
 
+**Live demo:** [local-check.vercel.app](https://local-check.vercel.app) (demo mode, made-up data, no spend)
+
 **Reviews tell you what people think of the places that exist. They can't tell you what's missing.** Pick a kind of place and an area, like "coffee shops in Durham, NC". Local Check reads what Google Maps reviews say about every matching place, sorts it into what people praise, what they complain about and what nobody mentions, then asks people who live there what none of those places give them, through the [Flashpoint MCP](https://docs.flashpoint.ai). You get a one-page brief: the biggest gaps, in locals' own words.
 
 Good for anyone deciding where or what to open: a new location, a pop-up, a menu change, a franchise territory, an event.
