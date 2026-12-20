@@ -2,6 +2,14 @@
 
 **Live demo:** [local-check.vercel.app](https://local-check.vercel.app) (demo mode, made-up data, no spend)
 
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
 **Reviews tell you what people think of the places that exist. They can't tell you what's missing.** Pick a kind of place and an area, like "coffee shops in Durham, NC". Local Check reads what Google Maps reviews say about every matching place, sorts it into what people praise, what they complain about and what nobody mentions, then asks people who live there what none of those places give them, through the [Flashpoint MCP](https://docs.flashpoint.ai). You get a one-page brief: the biggest gaps, in locals' own words.
 
 Good for anyone deciding where or what to open: a new location, a pop-up, a menu change, a franchise territory, an event.
@@ -15,12 +23,6 @@ Good for anyone deciding where or what to open: a new location, a pop-up, a menu
 It opens in **demo mode**: a made-up neighborhood, no keys, no wallet, no network calls, no spend. Deploy it and click through the whole flow in about a minute.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Flocal-check&project-name=local-check&repository-name=local-check)
-
-**Add the Flashpoint MCP to Claude Code:**
-
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
 
 > Harbor Flats, Millbrook and every coffee shop in it (Kettle & Crane, Bluepine Roasters, Low Tide Coffee, Mill Yard Espresso, Hearth Street Café) are made up. So is every review and number in demo mode.
 
