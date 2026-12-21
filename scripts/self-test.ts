@@ -10,6 +10,7 @@ import { buildThemes, sentences, citedRefs } from "../lib/themes";
 import { parseSearch } from "../lib/maps";
 import { buildBrief } from "../lib/brief";
 import { DEMO, DEMO_SCAN } from "../lib/mock-maps";
+import { checkPanelArgs } from "../lib/mock";
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -117,6 +118,15 @@ const liveBrief = buildBrief({ ...live, places: live.places }, buildThemes(live)
 check(!liveBrief.includes("Real Shop") && liveBrief.includes("Place 1"), "live briefs keep links, not place names");
 
 check(DEMO_SCAN.places.every((p) => p.attribution === "Demo data"), "demo places are labeled as demo data");
+
+
+// Panel actions were renamed (create_and_run -> synth_create_and_run, Dec 2026).
+let oldNameRejected = false;
+try { checkPanelArgs({ action: "create_and_run", name: "x", num_respondents: 10, research_objective: "x" }); } catch { oldNameRejected = true; }
+check(oldNameRejected, "panel rejects the old create_and_run action name");
+let newNameOk = true;
+try { checkPanelArgs({ action: "synth_create_and_run", name: "x", num_respondents: 10, research_objective: "x", survey_id: "s" }); } catch { newNameOk = false; }
+check(newNameOk, "panel accepts synth_create_and_run");
 
 console.log(failures ? `\n${failures} check(s) failed.` : "\nAll checks passed.");
 process.exit(failures ? 1 : 0);

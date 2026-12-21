@@ -157,7 +157,7 @@ export async function runStep(step: Step, input: CheckInput): Promise<StepResult
   const args: Record<string, unknown> =
     tool === "panel"
       ? {
-          action: "create_and_run",
+          action: "synth_create_and_run",
           name: `Local check: ${input.business} in ${input.area}`.slice(0, 80),
           num_respondents: Math.min(200, input.syntheticSize ?? 150),
           research_objective: prompt,
