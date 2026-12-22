@@ -314,7 +314,7 @@ export default function Home() {
                 <pre>{results.real.text}</pre>
               ) : (
                 <>
-                  <p>Those were synthetic respondents. Get a quote to ask real people nearby. Nothing is charged.</p>
+                  <p>Those were synthetic respondents. Get a quote to ask real people nearby. In live mode, the quote costs 0.50 USDC. Recruiting costs extra, and you approve it first.</p>
                   <div className="sheet-actions">
                     <button className="ghost" disabled={working} onClick={() => (setVerdict(undefined), setResults((p) => ({ scan: p.scan, themes: p.themes })))}>
                       Change themes
