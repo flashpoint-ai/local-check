@@ -3,7 +3,7 @@
 **Live demo:** [local-check.vercel.app](https://local-check.vercel.app) (demo mode, made-up data, no spend)
 
 <!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
-**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
 
 ```bash
 claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
