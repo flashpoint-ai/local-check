@@ -10,11 +10,11 @@ Run everything from this repo's root with the `npm run scan` command. It prints 
 ## Steps
 
 1. **Review themes (free tier).** `npm run scan -- "<kind of place>" "<area>"`
-   One Google Maps search with review insights, sorted into themes. Needs `MAPS_MODE=live` and `GOOGLE_MAPS_API_KEY`. The first 5,000 scans a month are free.
+   One Google Maps search with review insights, sorted into themes. Needs `GOOGLE_MAPS_API_KEY`. The first 5,000 scans a month are free.
 2. **Ask locals (paid).** `npm run scan -- "<kind of place>" "<area>" --field [--themes hours,seating] [--audience "who to ask"]`
    Drafts one survey, runs it with synthetic respondents near the area on Flashpoint, and scores each theme. About 1.60 USDC. Needs `FLASHPOINT_MODE=live` and `WALLET_PRIVATE_KEY`. **Ask the user before running this step**, and say what it costs.
 
-Load env vars with `node --env-file=.env.local node_modules/.bin/tsx scripts/scan.ts "<kind of place>" "<area>"` if they are in `.env.local`.
+The commands read `.env.local`. Copy `.env.example` to make one.
 
 Theme ids: price, wait, seating, work, hours, staff, quality, options, family, vibe, clean, ordering, parking.
 

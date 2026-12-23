@@ -7,7 +7,7 @@ process.env.MOCK_DELAY_MS = "0";
 import { runStep, STEPS, buildPrompt, pickedThemes, type CheckInput } from "../lib/check";
 import { extractVerdict, decideGap, type LocalVerdict } from "../lib/verdict";
 import { buildThemes, sentences, citedRefs } from "../lib/themes";
-import { parseSearch } from "../lib/maps";
+import { getMapsMode, parseSearch } from "../lib/maps";
 import { buildBrief } from "../lib/brief";
 import { DEMO, DEMO_SCAN } from "../lib/mock-maps";
 import { checkPanelArgs } from "../lib/mock";
@@ -127,6 +127,27 @@ check(oldNameRejected, "panel rejects the old create_and_run action name");
 let newNameOk = true;
 try { checkPanelArgs({ action: "synth_create_and_run", name: "x", num_respondents: 10, research_objective: "x", survey_id: "s" }); } catch { newNameOk = false; }
 check(newNameOk, "panel accepts synth_create_and_run");
+
+// A pasted key turns the live step on locally, but not on a public Vercel URL.
+const saved = { ...process.env };
+const mode = (e: Record<string, string>) => {
+  for (const k of ["MAPS_MODE", "GOOGLE_MAPS_API_KEY", "VERCEL"]) delete process.env[k];
+  Object.assign(process.env, e);
+  return getMapsMode();
+};
+check(mode({}) === "mock", "no key: demo");
+check(mode({ GOOGLE_MAPS_API_KEY: "k" }) === "live", "a pasted key is enough on your computer");
+check(mode({ GOOGLE_MAPS_API_KEY: "k", VERCEL: "1" }) === "mock", "on Vercel a key alone stays in demo");
+check(mode({ GOOGLE_MAPS_API_KEY: "k", VERCEL: "1", MAPS_MODE: "live" }) === "live", "on Vercel MAPS_MODE=live opts in");
+check(mode({ GOOGLE_MAPS_API_KEY: "k", MAPS_MODE: "mock" }) === "mock", "MAPS_MODE=mock keeps the demo");
+for (const k of ["MAPS_MODE", "GOOGLE_MAPS_API_KEY", "VERCEL"]) delete process.env[k];
+Object.assign(process.env, saved);
+
+// Real research and no Flashpoint wallet: hand back the survey prompt, never made-up answers.
+for (const step of ["design", "synthetic", "results", "real"] as const) {
+  const h = await runStep(step, { ...input, scan: { ...input.scan!, source: "google-maps" as never } });
+  check(!!h.handoff && !h.verdict && h.costUsdc === 0, `${step}: survey prompt instead of made-up answers`);
+}
 
 console.log(failures ? `\n${failures} check(s) failed.` : "\nAll checks passed.");
 process.exit(failures ? 1 : 0);

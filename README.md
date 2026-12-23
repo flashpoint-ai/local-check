@@ -1,64 +1,58 @@
 # Local Check
 
-**Live demo:** [local-check.vercel.app](https://local-check.vercel.app) (demo mode, made-up data, no spend)
+**Find out what your neighborhood is missing before you sign the lease.**
 
-<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
-**[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
+**[Try the live demo](https://local-check.vercel.app)** (made-up data, no keys, no spend)
 
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
-<!-- tagline:end -->
+## The problem
 
-**Reviews tell you what people think of the places that exist. They can't tell you what's missing.** Pick a kind of place and an area, like "coffee shops in Durham, NC". Local Check reads what Google Maps reviews say about every matching place, sorts it into what people praise, what they complain about and what nobody mentions, then asks people who live there what none of those places give them, through the [Flashpoint MCP](https://docs.flashpoint.ai). You get a one-page brief: the biggest gaps, in locals' own words.
+You're deciding where or what to open, so you read reviews of the places already there. But reviews only cover what exists. Nobody writes one about the late-night coffee shop that isn't there, so the biggest opening in the neighborhood never shows up.
 
-Good for anyone deciding where or what to open: a new location, a pop-up, a menu change, a franchise territory, an event.
+## A better way
 
-**Useful on its own, for free:**
+You know what people nearby want and can't get, in their own words. You pick the location, the menu or the hours because locals told you, and you have one page to show your partner, landlord or lender.
 
-- **The review scan** uses Google Maps' [agent tools](https://developers.google.com/maps/ai/maps-experience-agent-tools). The first 5,000 scans a month are free.
-- **The theme board** runs on plain rules in this repo. No model, no key.
-- **Asking the locals** is the optional paid step, on Flashpoint.
+## How Local Check gets you there
 
-It opens in **demo mode**: a made-up neighborhood, no keys, no wallet, no network calls, no spend. Deploy it and click through the whole flow in about a minute.
+1. **Scan the reviews.** Pick a kind of place and an area, like "coffee shops in Durham, NC". Google Maps summarizes what reviews say across the matching places.
+2. **See the themes.** Plain rules sort them into what people praise, what they complain about, and what nobody mentions.
+3. **Ask locals what's missing.** The app writes a short survey. AI personas take it first, as a dry run. Then you get a quote to ask real people nearby. You approve it before anything is spent on them.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Flocal-check&project-name=local-check&repository-name=local-check)
+It works for a new location, a pop-up, a menu change, a franchise territory or an event.
 
-> Harbor Flats, Millbrook and every coffee shop in it (Kettle & Crane, Bluepine Roasters, Low Tide Coffee, Mill Yard Espresso, Hearth Street Café) are made up. So is every review and number in demo mode.
+## Example output
 
-![Each theme: how much locals care vs how well nearby places deliver](docs/screenshot-gaps.png)
+**This is the demo, with made-up data.** The neighborhood, the coffee shops, the reviews and the answers are all fictional. No real locals were asked.
 
----
+| What to fix | Say it matters a lot | Say nearby places deliver | Gap | In the reviews |
+| --- | --- | --- | --- | --- |
+| **Opening hours** | 68% | 19% | 49 points | Never mentioned |
+| Room to sit or stay | 61% | 28% | 33 points | Complaints |
+| Dietary choices | 44% | 27% | 17 points | Never mentioned |
 
-## What it does
+The biggest gap is one the reviews never mention. That's what this app is built to catch.
 
-**1. Scan the reviews (Google Maps, free tier).** One `search_places` call with review insights turned on. Google returns an AI summary of what reviews say about the matching places, with each claim citing its place. The app shows the summary with Google Maps sources right under it, linked to each place.
+![Demo: how much locals care about each theme, and how well nearby places deliver](docs/screenshot-gaps.png)
 
-**2. Sort the themes (free, no model).** `lib/themes.ts` checks the summary against 13 themes that matter at almost any local business: price, wait times, room to sit, working, opening hours, staff, quality, dietary options, kids and families, atmosphere, cleanliness, ordering ahead, parking. Each one lands in one of three columns:
+## Next steps
 
-- **Reviews praise:** probably covered already
-- **Reviews complain:** known pain
-- **Reviews never mention:** often the best place to look. Nobody reviews the late-night coffee shop that doesn't exist.
+### What works now, and what needs a key
 
-![Pick what to ask about](docs/screenshot-themes.png)
+| | What you get | What you need |
+| --- | --- | --- |
+| **Now** | A demo with a made-up neighborhood | Nothing |
+| **Paste one key** | A real scan of any area: what reviews praise, what they complain about, what nobody mentions, and a survey ready to run | A Google Maps key with the [agent tools](https://developers.google.com/maps/ai/maps-experience-agent-tools) turned on. The first 5,000 scans a month are free |
+| **Ask locals** | How much each theme matters, and how well nearby places deliver | A [Flashpoint](https://docs.flashpoint.ai) wallet with a little USDC, and `FLASHPOINT_MODE=live`. About 1.60 USDC a run. Real locals cost extra, at a price you approve first |
 
-**3. Make your bet, then ask the locals (Flashpoint).** Pick up to 6 themes (Local Check suggests the complaints and the quiet ones) and bet on the biggest gap. One short survey asks people nearby, for each theme, how much it matters and how well nearby places do. Plus one open question before any themes: what do you wish a place near you had that none of them do?
+Copy `.env.example` to `.env.local`, paste your key after `GOOGLE_MAPS_API_KEY=`, run `npm run dev` and click **Scan reviews**. A pasted key works on your own computer. On a public URL like Vercel you turn it on yourself, because anyone with the link could use it.
 
-**4. The gaps.** For each theme: % who say it matters a lot, % who say nearby places deliver, and the gap. The app sets the label (big gap at 20+ points, some gap at 10+), not the survey agent, so the label always matches the numbers. Themes the reviews never mentioned that turn out to be big gaps are called out as **hidden in the reviews**.
-
-**5. The brief.** One Markdown page: the biggest gap, the table, unprompted needs with quotes, next steps and caveats. Download or copy it.
-
-## Deploy in one click
-
-1. Click **Deploy with Vercel** above.
-2. Pick a name and click **Deploy**. You don't need to set any variables.
-3. Open your new URL and click **Scan reviews**.
-
-## Run it on your computer
+### Run it on your computer
 
 You need Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/flashpoint-ai/local-check.git
+cd local-check
 npm install
 npm run dev
 ```
@@ -81,13 +75,53 @@ npm run scan -- "gyms" "Austin, TX" --field --themes hours,price --audience "Adu
 
 It never asks for a real-panel quote. `GET /api/scan?business=coffee+shops&area=Durham,+NC` returns the free theme board as JSON from a deployed app.
 
-### Use it as a Claude skill
+#### Use it as a Claude skill
 
 This repo ships a Claude Code skill at `skills/local-check/SKILL.md`. Copy it into `.claude/skills/` (`mkdir -p .claude/skills && cp -r skills/local-check .claude/skills/`), open the repo in Claude Code and ask "what's missing for coffee shops in Durham?". Claude scans the reviews, shows the themes, and asks before it spends anything on the survey.
 
-### Or call Google's MCP straight from your agent
+#### Or call Google's MCP straight from your agent
 
 The same Google Maps tools are on an MCP server at `https://mapstools.googleapis.com/mcp` (send your key in the `X-Goog-Api-Key` header). Add it next to Flashpoint and your agent can do both halves itself. Keep Google's rules below in mind: the model you use must not store or train on Google Maps content.
+
+### Ask real people
+
+Asking costs about 1.60 USDC in Flashpoint calls. Real locals cost extra, at a price you approve first.
+
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
+### Deploy in one click
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Flocal-check&project-name=local-check&repository-name=local-check)
+
+1. Click **Deploy with Vercel**.
+2. Pick a name and click **Deploy**. You don't need to set any variables.
+3. Open your new URL and click **Scan reviews**.
+
+---
+
+## What it does
+
+**1. Scan the reviews (Google Maps, free tier).** One `search_places` call with review insights turned on. Google returns an AI summary of what reviews say about the matching places, with each claim citing its place. The app shows the summary with Google Maps sources right under it, linked to each place.
+
+**2. Sort the themes (free, no model).** `lib/themes.ts` checks the summary against 13 themes that matter at almost any local business: price, wait times, room to sit, working, opening hours, staff, quality, dietary options, kids and families, atmosphere, cleanliness, ordering ahead, parking. Each one lands in one of three columns:
+
+- **Reviews praise:** probably covered already
+- **Reviews complain:** known pain
+- **Reviews never mention:** often the best place to look. Nobody reviews the late-night coffee shop that doesn't exist.
+
+![Pick what to ask about](docs/screenshot-themes.png)
+
+**3. Make your bet, then ask the locals (Flashpoint).** Pick up to 6 themes (Local Check suggests the complaints and the quiet ones) and bet on the biggest gap. One short survey asks people nearby, for each theme, how much it matters and how well nearby places do. Plus one open question before any themes: what do you wish a place near you had that none of them do?
+
+**4. The gaps.** For each theme: % who say it matters a lot, % who say nearby places deliver, and the gap. The app sets the label (big gap at 20+ points, some gap at 10+), not the survey agent, so the label always matches the numbers. Themes the reviews never mentioned that turn out to be big gaps are called out as **hidden in the reviews**.
+
+**5. The brief.** One Markdown page: the biggest gap, the table, unprompted needs with quotes, next steps and caveats. Download or copy it.
 
 ## How each step works
 
@@ -121,15 +155,15 @@ None are needed for demo mode. See `.env.example` for the full list. The two par
 
 | Variable | What it does |
 | --- | --- |
-| `MAPS_MODE` | `mock` (default) or `live` to scan a real area |
-| `GOOGLE_MAPS_API_KEY` | Maps live mode only. A Google Cloud key with the Maps Experience agent tools (`mapstools.googleapis.com`) enabled. |
+| `MAPS_MODE` | Leave it empty on your computer: a pasted key is enough. `live` turns Maps on for a Vercel deployment. `mock` keeps the demo even with a key. |
+| `GOOGLE_MAPS_API_KEY` | A Google Cloud key with the Maps Experience agent tools (`mapstools.googleapis.com`) enabled. |
 | `MAPS_PAGE_SIZE` | Places per scan, 1 to 10. Default 10. |
 | `MAPS_EXTENDED` | `true` (default) for summaries that draw on review insights (Pro SKU). `false` for shorter ones (Essentials SKU, 10,000 free a month). |
 | `FLASHPOINT_MODE` | `mock` (default) or `live` for real Flashpoint surveys |
 | `WALLET_PRIVATE_KEY` | Flashpoint live mode only. A test wallet with a little USDC on Base. |
 | `MAX_USDC_PER_CALL`, `MAX_USDC_PER_SESSION` | Spend caps for Flashpoint live mode. Defaults 1 and 5. |
 
-## Go live safely
+## Go live on Vercel
 
 1. **Reviews:** in Google Cloud, enable the Maps Experience agent tools and create an API key. Restrict it to that API. Add `MAPS_MODE` = `live` and `GOOGLE_MAPS_API_KEY` (mark it sensitive) in Vercel under **Settings > Environment Variables**. Redeploy. Any area now scans for real, free up to the monthly limit.
 2. **Locals:** create a fresh wallet just for this app with a small amount of USDC on Base. Add `FLASHPOINT_MODE` = `live`, `WALLET_PRIVATE_KEY` (sensitive) and the two spend caps. Redeploy.

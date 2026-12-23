@@ -8,6 +8,7 @@ import { audienceFor } from "@/lib/types";
 import type { LocalVerdict } from "@/lib/verdict";
 import { buildBrief } from "@/lib/brief";
 import { ReviewSummary, ThemePicker, GapBoard } from "./parts";
+import { Handoff } from "./handoff";
 import { Credits, FlashpointMark } from "./credits";
 
 type RunState = { scan?: MapsScan; board?: ThemeBoard; conversationId?: string; surveyId?: string };
@@ -127,13 +128,15 @@ export default function Home() {
     scrollTo(fieldRef);
     for (const s of FIELD_STEPS) {
       const next = await run(s.id, cur);
-      if (!next) return;
+      // No conversation means the app handed over the survey prompt instead of running it.
+      if (!next?.conversationId) return;
       cur = next;
     }
     scrollTo(fieldRef);
   }
 
   const toggle = (id: string) => {
+    setResults((p) => ({ scan: p.scan, themes: p.themes }));
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
     if (bet === id) setBet(undefined);
   };
@@ -233,7 +236,7 @@ export default function Home() {
           </div>
         )}
         {config?.mapsMode !== "live" && (business !== SAMPLE.business || area !== SAMPLE.area) && (
-          <p className="note">Demo mode always shows Harbor Flats, a made-up neighborhood. Set MAPS_MODE=live and a Google Maps key to scan a real area. The first 5,000 scans a month are free.</p>
+          <p className="note">Demo mode always shows Harbor Flats, a made-up neighborhood. To scan a real area, add <code>GOOGLE_MAPS_API_KEY</code> to <code>.env.local</code>. The first 5,000 scans a month are free.</p>
         )}
         {error && <p className="error">{error}</p>}
       </section>
@@ -297,11 +300,13 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
+            ) : results.design?.handoff ? (
+              <Handoff prompt={results.design.handoff} />
             ) : (
               <div className="cta-band">
                 <p>
                   One survey of <b>{who.charAt(0).toLowerCase() + who.slice(1)}</b> checks {picked.length} theme{picked.length === 1 ? "" : "s"}
-                  {config?.mode === "live" ? ", about 1.60 USDC on Flashpoint" : ". Demo mode, no spend"}.
+                  {config?.mode === "live" ? ", about 1.60 USDC on Flashpoint" : ". No spend"}.
                 </p>
                 <button className="go people" onClick={askLocals} disabled={working || picked.length === 0}>
                   Ask locals

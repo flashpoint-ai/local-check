@@ -15,7 +15,8 @@
 // Flashpoint live cost (public wallet prices): 0.50 + up to 0.60 + 0.50 = about
 // 1.60 USDC, plus 0.50 for the real-panel quote.
 
-import { getClient, type ToolResult } from "./flashpoint";
+import { getClient, getMode, type ToolResult } from "./flashpoint";
+import { handoffPrompt } from "./handoff";
 import { scanArea, getMapsMode } from "./maps";
 import { buildThemes, themeById } from "./themes";
 import { extractVerdict, VERDICT_SCHEMA, type LocalVerdict } from "./verdict";
@@ -48,6 +49,8 @@ export type StepResult = Omit<ToolResult, "data"> & {
   scan?: MapsScan;
   board?: ThemeBoard;
   verdict?: LocalVerdict;
+  /** Set instead of made-up answers when the research is real and Flashpoint isn't connected. */
+  handoff?: string;
 };
 
 export const TOOL_FOR: Record<Step, string> = {
@@ -149,6 +152,11 @@ export async function runStep(step: Step, input: CheckInput): Promise<StepResult
       mode: "mock",
       board,
     };
+  }
+
+  if (input.scan!.source !== "demo" && getMode() === "mock") {
+    const prompt = buildPrompt("design", input);
+    return { text: "Survey prompt ready. Nothing was sent.", costUsdc: 0, step, tool: TOOL_FOR[step], brief: prompt, mode: "mock", handoff: handoffPrompt(prompt) };
   }
 
   const client = await getClient();

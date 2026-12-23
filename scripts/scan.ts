@@ -4,8 +4,7 @@
 //   npm run scan -- "coffee shops" "Durham, NC" --field    # also asks locals (paid, Flashpoint live mode)
 //   npm run scan -- "gyms" "Austin, TX" --themes hours,price,seating --audience "Adults in central Austin who work out weekly"
 //
-// Modes come from your environment (.env.local is not read here; use
-// `node --env-file=.env.local node_modules/.bin/tsx scripts/scan.ts "gyms" "Austin, TX"` or export them).
+// Keys and settings come from .env.local or your shell. Your shell wins if both set the same one.
 // It never asks for a real-panel quote. Google's summary text is not saved.
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -13,6 +12,12 @@ import { runStep, pickedThemes, type CheckInput, type Step } from "../lib/check"
 import { buildBrief } from "../lib/brief";
 import { DEMO } from "../lib/mock-maps";
 import type { LocalVerdict } from "../lib/verdict";
+
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  /* no .env.local; use the shell */
+}
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -44,6 +49,10 @@ for (const step of steps) {
   // Keep Google Maps text out of the run log.
   record.push({ step, mode: r.mode, usdc: r.costUsdc, text: r.text });
   process.stderr.write(`done (${r.mode}${r.costUsdc ? `, ${r.costUsdc.toFixed(2)} USDC` : ""})\n`);
+  if (r.handoff) {
+    process.stderr.write(`\nFlashpoint isn't connected, so no answers were made up. Paste this into an agent with the Flashpoint MCP to ask real people:\n\n${r.handoff}\n`);
+    break;
+  }
   if (step === "synthetic" && r.mode === "live" && /\b(error|needs|missing|invalid)\b/i.test(r.text)) {
     process.stderr.write(`\nThe synthetic panel did not run, so results were skipped. Flashpoint said:\n${r.text}\n`);
     break;

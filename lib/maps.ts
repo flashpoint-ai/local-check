@@ -19,8 +19,14 @@ import type { MapsPlace, MapsScan } from "./types";
 
 const env = (k: string, fallback = "") => process.env[k]?.trim() || fallback;
 
+/**
+ * MAPS_MODE wins if you set it. If you don't, a pasted key turns real scans on when the
+ * app runs on your computer. A Vercel URL is public, so there you opt in with MAPS_MODE=live.
+ */
 export function getMapsMode(): "mock" | "live" {
-  return env("MAPS_MODE", "mock") === "live" ? "live" : "mock";
+  const mode = env("MAPS_MODE");
+  if (mode) return mode === "live" ? "live" : "mock";
+  return env("GOOGLE_MAPS_API_KEY") && !process.env.VERCEL ? "live" : "mock";
 }
 
 export const queryFor = (business: string, area: string) => `${business.trim()} in ${area.trim()}`;
